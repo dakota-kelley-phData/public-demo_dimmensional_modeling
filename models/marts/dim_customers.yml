@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: This is the dimensional model for customers
+    tests:
+      # Single column constraints
+      - dbt_constraints.primary_key:
+          arguments:
+            column_names:
+              - CUSTOMER_PK
+      - dbt_constraints.unique_key:
+          arguments:
+            column_names:
+              - CUSTOMER_PK

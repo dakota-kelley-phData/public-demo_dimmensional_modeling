@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: dim_orders
+    description: This is the dimensional model for orders
+    tests:
+      # Single column constraints
+      - dbt_constraints.primary_key:
+          arguments:
+            column_names:
+              - order_pk
+      - dbt_constraints.unique_key:
+          arguments:
+            column_names:
+              - order_pk

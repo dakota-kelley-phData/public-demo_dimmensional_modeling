@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: fct_payments
+    description: This is the dimensional model of facts for payments
+    tests:
+      # Single column constraints
+      - dbt_constraints.primary_key:
+          arguments:
+            column_names:
+              - customer_pk
+              - check_number
+      - dbt_constraints.unique_key:
+          arguments:
+            column_names:
+              - customer_pk
+              - check_number
+      - dbt_constraints.foreign_key:
+          arguments:
+            fk_column_names:
+              - customer_pk
+            pk_table_name: ref('dim_customers')
+            pk_column_names:
+              - customer_pk

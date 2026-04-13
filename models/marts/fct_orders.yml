@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: This is the dimensional model of facts for orders
+    tests:
+      # Single column constraints
+      - dbt_constraints.primary_key:
+          arguments:
+            column_names:
+              - order_pk
+              - product_pk
+              - customer_pk
+              - order_line_number
+      - dbt_constraints.unique_key:
+          arguments:
+            column_names:
+              - order_pk
+              - product_pk
+              - customer_pk
+              - order_line_number
+      - dbt_constraints.foreign_key:
+          arguments:
+            fk_column_names:
+              - order_pk
+            pk_table_name: ref('dim_orders')
+            pk_column_names:
+              - order_pk
+      - dbt_constraints.foreign_key:
+          arguments:
+            fk_column_names:
+              - product_pk
+            pk_table_name: ref('dim_products')
+            pk_column_names:
+              - product_pk
+      - dbt_constraints.foreign_key:
+          arguments:
+            fk_column_names:
+              - customer_pk
+            pk_table_name: ref('dim_customers')
+            pk_column_names:
+              - customer_pk
+    columns:
+      - name: order_pk
+        description: Surrogate key for the order, joining each fact row back to `dim_orders`.
+      - name: product_pk
+        description: Surrogate key for the product on the order line, joining to `dim_products`.
+      - name: customer_pk
+        description: Surrogate key for the customer who placed the order, joining to `dim_customers`.
+      - name: order_line_number
+        description: Line number of the product within the order. Combined with the foreign keys, this defines the grain of the fact table.
+      - name: product_code
+        description: Business identifier for the product ordered on the line item.
+      - name: quantity_ordered
+        description: Number of units ordered for the product on this order line.
+      - name: price_each
+        description: Unit price charged for the product on this order line.

@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: fct_products
+    description: This is the dimensional model of facts for products
+    tests:
+      # Single column constraints
+      - dbt_constraints.primary_key:
+          arguments:
+            column_names:
+              - product_pk
+      - dbt_constraints.unique_key:
+          arguments:
+            column_names:
+              - product_pk
+      - dbt_constraints.foreign_key:
+          arguments:
+            fk_column_names:
+              - product_pk
+            pk_table_name: ref('dim_products')
+            pk_column_names:
+              - product_pk
+
+unit_tests:
+  - name: test_fct_products_renames_product_hk_to_product_pk
+    model: fct_products
+    given:
+      - input: ref('int_products')
+        rows:
+          - {product_hk: 101, quantity_in_stock: 500, buy_price: 12.34}
+    expect:
+      rows:
+        - {product_pk: 101, quantity_in_stock: 500, buy_price: 12.34}
+
+  - name: test_fct_products_preserves_null_measure_values
+    model: fct_products
+    given:
+      - input: ref('int_products')
+        rows:
+          - {product_hk: 202, quantity_in_stock: null, buy_price: 8.5, msrp: null}
+    expect:
+      rows:
+        - {product_pk: 202, quantity_in_stock: null, buy_price: 8.5, msrp: null}
+
+  - name: test_fct_products_returns_all_input_rows
+    model: fct_products
+    given:
+      - input: ref('int_products')
+        rows:
+          - {product_hk: 301, quantity_in_stock: 10, buy_price: 1.25, msrp: 2.5}
+          - {product_hk: 302, quantity_in_stock: 0, buy_price: 99.99, msrp: 149.99}
+    expect:
+      rows:
+        - {product_pk: 301, quantity_in_stock: 10, buy_price: 1.25, msrp: 2.5}
+        - {product_pk: 302, quantity_in_stock: 0, buy_price: 99.99, msrp: 149.99}

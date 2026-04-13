@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: dim_products
+    description: This is the dimensional model for products
+    tests:
+      # Single column constraints
+      - dbt_constraints.primary_key:
+          arguments:
+            column_names:
+              - product_pk
+      - dbt_constraints.unique_key:
+          arguments:
+            column_names:
+              - product_pk
